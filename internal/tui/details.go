@@ -302,6 +302,9 @@ func (m *Model) rebuildDetails() {
 		}
 		for _, action := range r.Actions {
 			label := policy.Label(action.Name)
+			if action.DefinitionUnavailable() {
+				label = "! Action definition unavailable"
+			}
 			if action.Disabled {
 				label += "  [Disabled]"
 			} else {
@@ -357,6 +360,9 @@ func (m *Model) rebuildDetails() {
 				content += "  · " + strings.Join(values, " · ")
 			}
 			b.add(content, normal, ctx, brief(action.Attributes, "NAME", "DISABLED"))
+			if action.DefinitionUnavailable() {
+				b.add("Action behavior cannot be determined from this export.", warning, ctx, "")
+			}
 			if len(secondary) > 0 {
 				b.add("  "+strings.Join(secondary, " · "), muted, ctx, "")
 			}

@@ -34,6 +34,7 @@ const (
 	overwriteOverlay
 	segmentsOverlay
 	rangesOverlay
+	exportWarningOverlay
 )
 
 type treeRow struct {
@@ -169,6 +170,10 @@ func (m *Model) setDocument(doc *policy.Document, path string) {
 	m.rebuildTree()
 	m.resizeInputs()
 	m.rebuildDetails()
+	if len(m.actionWarnings()) > 0 {
+		m.overlay = exportWarningOverlay
+		m.message = "Incomplete export — action definitions unavailable"
+	}
 }
 
 func (m *Model) query() polisee.Query {
@@ -567,6 +572,12 @@ func (m *Model) Update(message tea.Msg) (tea.Model, tea.Cmd) {
 		case "?":
 			m.overlay = helpOverlay
 			m.overlayOffset = 0
+			return m, nil
+		case "w":
+			if len(m.actionWarnings()) > 0 {
+				m.overlay = exportWarningOverlay
+				m.overlayOffset = 0
+			}
 			return m, nil
 		case "/":
 			return m, m.focusInput(0)

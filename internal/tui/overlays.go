@@ -36,6 +36,7 @@ var helpText = []string{
 	"p                 Pin / unpin the selected policy",
 	"Ctrl+C            Copy selected text, otherwise the selected ID",
 	"d                 Toggle contextual diagnostic strips",
+	"w                 Show missing action definitions in this export",
 	"v                 Switch Visual / Text conditions",
 	"Ctrl+O            Open a local XML export; Tab completes paths",
 	"Ctrl+E            Export selected main policy with all subrules",
@@ -401,10 +402,14 @@ func (m *Model) overlayKey(msg tea.KeyPressMsg) tea.Cmd {
 	if m.overlay == fileOverlay || m.overlay == exportOverlay {
 		return m.fileKey(msg)
 	}
-	if m.overlay == helpOverlay || m.overlay == fieldsOverlay {
+	if m.overlay == helpOverlay || m.overlay == fieldsOverlay || m.overlay == exportWarningOverlay {
 		_, content := m.overlayContent()
 		count := len(content)
 		switch key {
+		case "enter":
+			if m.overlay == exportWarningOverlay {
+				return m.closeOverlay()
+			}
 		case "esc":
 			if m.overlay == fieldsOverlay {
 				m.overlay = m.inspectReturn
@@ -500,6 +505,19 @@ func (m *Model) overlayContent() (string, []string) {
 	title := "Keyboard shortcuts"
 	var content []string
 	switch m.overlay {
+	case exportWarningOverlay:
+		title = "Incomplete export — action definitions unavailable"
+		lines := []string{m.actionWarningSummary(), "", "Affected action behavior cannot be determined. Check that the tech-support bundle contains the action definitions, or obtain a complete policy export.", "", "Enter or Esc continues browsing. The warning stays in the header; w reopens these details.", ""}
+		for _, note := range m.actionWarnings() {
+			name := "Unnamed rule"
+			if node := m.doc.Nodes["rule:"+note.RuleID]; node != nil {
+				name = node.Name
+			}
+			lines = append(lines, name+" · Rule ID "+note.RuleID, note.Message, "")
+		}
+		for _, line := range lines {
+			content = append(content, strings.Split(ansi.Wrap(one(line), max(1, width-6), " "), "\n")...)
+		}
 	case helpOverlay:
 		for _, line := range helpText[1:] {
 			for _, wrapped := range strings.Split(ansi.Wrap(line, max(1, width-6), " "), "\n") {

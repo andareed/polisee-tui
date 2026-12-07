@@ -8,7 +8,7 @@ contextual inspector.
 
 ## Download
 
-The [v0.2.0 Linux x86-64 release](https://github.com/andareed/polisee-tui/releases/tag/v0.2.0)
+The [v0.2.1 Linux x86-64 release](https://github.com/andareed/polisee-tui/releases/tag/v0.2.1)
 contains a static executable named polisee-tui. Extract the archive, then run:
 
 ```sh
@@ -62,6 +62,13 @@ Choose a destination path and press Enter; Tab completes paths. Existing files
 require replacement confirmation, and the loaded source file is protected.
 The XML includes the whole policy and its subrules in EyeSight’s `RULES` format.
 Single-policy exports can also be reopened in Polisee.
+
+Exports containing actions with no name open an **Incomplete export** warning
+with counts of missing definitions and affected policies, rule names and action
+IDs. Enter or Escape continues browsing; a warning stays in the header and **w**
+reopens its details. Affected action rows remain marked with Diagnostics off.
+Disabled references are also flagged; named actions without parameters are valid.
+A complete replacement clears the warning; a failed open preserves it.
 
 ## Browsing
 
@@ -137,6 +144,7 @@ Single-policy exports can also be reopened in Polisee.
 | Ctrl+R; n / N | Clear policy filters; next/previous direct match |
 | p; Ctrl+C | Pin; copy selected text, otherwise the selected ID |
 | d; v | Diagnostics; Visual/Text conditions |
+| w | Reopen the incomplete export warning |
 | /; Page Up/Down; m in a browser | Literal filter; page; segment metadata |
 | Ctrl+E | Export the selected main policy with all subrules |
 | Ctrl+O; r | Open local XML; reload the explicit file |

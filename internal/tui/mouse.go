@@ -11,6 +11,11 @@ func (m *Model) click(mouse tea.Mouse) tea.Cmd {
 	if mouse.Button != tea.MouseLeft {
 		return nil
 	}
+	if mouse.Y == 2 && len(m.actionWarnings()) > 0 {
+		m.overlay = exportWarningOverlay
+		m.overlayOffset = 0
+		return nil
+	}
 	if mouse.Y == 0 {
 		actions := plain(m.headerActions())
 		x := mouse.X - (m.width - len([]rune(actions)))

@@ -224,7 +224,11 @@ func (m *Model) View() tea.View {
 		name = "Loading policy…"
 	}
 	lines = append(lines, balanced(" "+normal.Render(one(name)), dim.Render(counts)+" ", width))
-	lines = append(lines, dim.Render(strings.Repeat("─", width)))
+	if len(m.actionWarnings()) > 0 {
+		lines = append(lines, fit(warning.Render(" ! "+m.actionWarningSummary()+" · [w] details"), width))
+	} else {
+		lines = append(lines, dim.Render(strings.Repeat("─", width)))
+	}
 	if width < 30 || height < 10 {
 		for len(lines) < height-2 {
 			lines = append(lines, fit(muted.Render("Resize to 30×10 or larger"), width))
